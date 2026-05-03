@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VapeStoreCo — Premium Vaping Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --bg2: #111114;
+    --card: #16161a;
+    --border: #2a2a32;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f5;
+    --dim: #888899;
+    --smoke: rgba(232,255,71,0.06);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, opacity 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(232,255,71,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+    backdrop-filter: blur(0px);
+  }
+  nav.scrolled {
+    border-color: var(--border);
+    background: rgba(10,10,11,0.85);
+    backdrop-filter: blur(20px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-decoration: none;
+    transition: color 0.2s;
+    font-weight: 400;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+  }
+  .nav-cta:hover { background: var(--accent); color: var(--bg); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 70% 50%, rgba(232,255,71,0.05) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,107,53,0.06) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 32px; height: 1px;
+    background: var(--accent);
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 8vw, 120px);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-title .accent { color: var(--accent); }
+  .hero-title .stroke {
+    -webkit-text-stroke: 1px var(--text);
+    color: transparent;
+  }
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--dim);
+    max-width: 420px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .btn-primary {
+    padding: 16px 40px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(232,255,71,0.25);
+  }
+  .btn-ghost {
+    padding: 16px 40px;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--dim); color: var(--text); }
+
+  /* Hero visual side */
+  .hero-visual {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    animation: fadeIn 1.2s 0.6s forwards;
+  }
+  .smoke-container {
+    position: relative;
+    width: 400px;
+    height: 500px;
+  }
+  .smoke-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(232,255,71,0.1);
+    animation: pulseRing 4s ease-in-out infinite;
+  }
+  .smoke-ring:nth-child(1) { width: 200px; height: 200px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 0s; }
+  .smoke-ring:nth-child(2) { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 0.5s; opacity: 0.6; }
+  .smoke-ring:nth-child(3) { width: 380px; height: 380px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 1s; opacity: 0.3; }
+  .hero-device {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .device-body {
+    width: 60px;
+    height: 200px;
+    background: linear-gradient(180deg, #2a2a35 0%, #1a1a22 50%, #111118 100%);
+    border-radius: 30px;
+    margin: 0 auto;
+    position: relative;
+    box-shadow: 0 0 60px rgba(232,255,71,0.1), inset 0 1px 0 rgba(255,255,255,0.1);
+    animation: deviceFloat 6s ease-in-out infinite;
+  }
+  .device-body::before {
+    content: '';
+    position: absolute;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0%, rgba(232,255,71,0.3) 60%, transparent 100%);
+    animation: glow 2s ease-in-out infinite;
+  }
+  .device-body::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(232,255,71,0.4), transparent);
+  }
+  .vapor-trail {
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 80px;
+    background: radial-gradient(ellipse at bottom, rgba(232,255,71,0.15) 0%, transparent 70%);
+    animation: vaporRise 3s ease-out infinite;
+    border-radius: 50% 50% 0 0;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    padding: 40px 48px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  .stat-item {
+    padding: 24px 40px;
+    border-right: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.6s forwards;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:nth-child(1) { animation-delay: 0.1s; }
+  .stat-item:nth-child(2) { animation-delay: 0.2s; }
+  .stat-item:nth-child(3) { animation-delay: 0.3s; }
+  .stat-item:nth-child(4) { animation-delay: 0.4s; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* PRODUCTS */
+  .products {
+    padding: 100px 48px;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 60px;
+  }
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+  .section-link {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .section-link:hover { color: var(--accent); }
+  .section-link::after { content: '→'; }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .product-card {
+    background: var(--card);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+    cursor: none;
+  }
+  .product-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(232,255,71,0.04) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .product-card:hover { transform: translateY(-4px); }
+  .product-card:hover::before { opacity: 1; }
+  .product-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    background: rgba(232,255,71,0.1);
+    color: var(--accent);
+    margin-bottom: 32px;
+    border: 1px solid rgba(232,255,71,0.2);
+  }
+  .product-badge.hot { background: rgba(255,107,53,0.1); color: var(--accent2); border-color: rgba(255,107,53,0.2); }
+  .product-visual {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .product-icon {
+    font-size: 72px;
+    filter: grayscale(0.3);
+    animation: deviceFloat 6s ease-in-out infinite;
+  }
+  .product-card:nth-child(2) .product-icon { animation-delay: -2s; }
+  .product-card:nth-child(3) .product-icon { animation-delay: -4s; }
+  .product-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .product-desc {
+    font-size: 13px;
+    color: var(--dim);
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+  .product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .product-price span { font-size: 16px; color: var(--dim); }
+  .add-btn {
+    width: 44px; height: 44px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .add-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* FEATURED BANNER */
+  .featured {
+    margin: 0 48px;
+    padding: 80px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .featured::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,255,71,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .featured-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .featured-tag::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent2);
+  }
+  .featured-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 0.95;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+  }
+  .featured-title .hl { color: var(--accent); }
+  .featured-text {
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.8;
+    margin-bottom: 40px;
+  }
+  .featured-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .spec-item {
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .spec-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+  .spec-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .featured-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .featured-device {
+    font-size: 120px;
+    animation: deviceFloat 6s ease-in-out infinite;
+    filter: drop-shadow(0 0 40px rgba(232,255,71,0.2));
+  }
+
+  /* FLAVORS */
+  .flavors {
+    padding: 100px 48px;
+    background: var(--bg2);
+  }
+  .flavors-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+  }
+  .flavor-card {
+    padding: 32px 24px;
+    background: var(--card);
+    text-align: center;
+    transition: transform 0.2s;
+    cursor: none;
+  }
+  .flavor-card:hover { transform: translateY(-6px); }
+  .flavor-emoji { font-size: 36px; margin-bottom: 16px; display: block; }
+  .flavor-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .flavor-type {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .flavor-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin: 16px auto 0;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    padding: 100px 48px;
+    overflow: hidden;
+  }
+  .testimonials-track {
+    display: flex;
+    gap: 24px;
+    margin-top: 60px;
+    animation: scroll 30s linear infinite;
+    width: max-content;
+  }
+  .testimonials-track:hover { animation-play-state: paused; }
+  .testimonial-card {
+    width: 360px;
+    flex-shrink: 0;
+    padding: 40px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .stars {
+    color: var(--accent);
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .testimonial-text {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--dim);
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .author-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    color: var(--bg);
+  }
+  .author-name {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .author-location {
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 1px;
+  }
+
+  /* NEWSLETTER */
+  .newsletter {
+    margin: 0 48px 100px;
+    padding: 80px;
+    background: linear-gradient(135deg, var(--card) 0%, rgba(232,255,71,0.04) 100%);
+    border: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .newsletter-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .newsletter-title .hl { color: var(--accent); }
+  .newsletter-text { font-size: 14px; color: var(--dim); line-height: 1.7; }
+  .newsletter-form { display: flex; gap: 0; }
+  .newsletter-input {
+    flex: 1;
+    padding: 18px 24px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-right: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+  .newsletter-input::placeholder { color: var(--dim); }
+  .newsletter-input:focus { border-color: var(--accent); }
+  .newsletter-btn {
+    padding: 18px 32px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    cursor: none;
+    transition: opacity 0.2s;
+  }
+  .newsletter-btn:hover { opacity: 0.85; }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 48px 40px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+  }
+  .footer-brand .nav-logo { display: block; margin-bottom: 16px; font-size: 32px; }
+  .footer-brand p { font-size: 13px; color: var(--dim); line-height: 1.8; max-width: 280px; }
+  .footer-col h4 {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col ul a {
+    font-size: 13px;
+    color: var(--dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-col ul a:hover { color: var(--accent); }
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-copy { font-size: 12px; color: var(--dim); }
+  .footer-legal { display: flex; gap: 24px; }
+  .footer-legal a { font-size: 12px; color: var(--dim); text-decoration: none; }
+  .footer-legal a:hover { color: var(--text); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pulseRing {
+    0%, 100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+    50% { transform: translate(-50%,-50%) scale(1.05); opacity: 0.5; }
+  }
+  @keyframes deviceFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+    50% { opacity: 0.6; transform: translateX(-50%) scale(0.8); }
+  }
+  @keyframes vaporRise {
+    0% { opacity: 0.6; transform: translateX(-50%) scaleX(1); }
+    100% { opacity: 0; transform: translateX(-50%) scaleX(2) translateY(-30px); }
+  }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* AGE GATE */
+  .age-gate {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 32px;
+    transition: opacity 0.5s, visibility 0.5s;
+  }
+  .age-gate.hidden { opacity: 0; visibility: hidden; }
+  .age-gate-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 4px;
+    color: var(--accent);
+  }
+  .age-gate h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    text-align: center;
+  }
+  .age-gate p { font-size: 14px; color: var(--dim); text-align: center; max-width: 360px; line-height: 1.7; }
+  .age-buttons { display: flex; gap: 16px; }
+  .age-yes {
+    padding: 16px 48px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    cursor: none;
+    transition: opacity 0.2s;
+  }
+  .age-no {
+    padding: 16px 48px;
+    background: transparent;
+    color: var(--dim);
+    border: 1px solid var(--border);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    cursor: none;
+    transition: border-color 0.2s;
+  }
+  .age-no:hover { border-color: var(--dim); color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Age Gate -->
+<div class="age-gate" id="ageGate">
+  <div class="age-gate-logo">VAPESTORE<span style="color:var(--text)">CO</span></div>
+  <h2>ARE YOU 18 OR OLDER?</h2>
+  <p>This website contains content about vaping products. Please confirm your age to continue.</p>
+  <div class="age-buttons">
+    <button class="age-yes" onclick="confirmAge()">YES, I AM 18+</button>
+    <button class="age-no" onclick="denyAge()">NO</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">VAPESTORE<span>CO</span></a>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#flavors">Flavors</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <a href="#" class="nav-cta">Shop Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Premium Collection 2026</div>
+    <h1 class="hero-title">
+      NEXT<br>
+      <span class="accent">LEVEL</span><br>
+      <span class="stroke">VAPING</span>
+    </h1>
+    <p class="hero-desc">Experience the finest vaping products crafted for connoisseurs. Premium flavors, cutting-edge devices, and unmatched quality — delivered to your door.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">Explore Products</a>
+      <a href="#flavors" class="btn-ghost">View Flavors</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="smoke-container">
+      <div class="smoke-ring"></div>
+      <div class="smoke-ring"></div>
+      <div class="smoke-ring"></div>
+      <div class="hero-device">
+        <div class="vapor-trail"></div>
+        <div class="device-body"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">50K+</div>
+    <div class="stat-label">Happy Customers</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">200+</div>
+    <div class="stat-label">Flavor Varieties</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">48H</div>
+    <div class="stat-label">Fast Delivery</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label">Average Rating</div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products" id="products">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">// Featured Devices</div>
+      <h2 class="section-title">TOP SELLERS</h2>
+    </div>
+    <a href="#" class="section-link">View All</a>
+  </div>
+  <div class="products-grid">
+    <div class="product-card">
+      <div class="product-badge">New Arrival</div>
+      <div class="product-visual">
+        <div class="product-icon">💨</div>
+      </div>
+      <div class="product-name">Cloud X Pro 5000</div>
+      <div class="product-desc">Advanced mesh coil technology with 5000 puff capacity. Available in 15 flavors with adjustable airflow.</div>
+      <div class="product-footer">
+        <div class="product-price">$24<span>.99</span></div>
+        <button class="add-btn">+</button>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-badge hot">Best Seller</div>
+      <div class="product-visual">
+        <div class="product-icon">🌬️</div>
+      </div>
+      <div class="product-name">Phantom Ultra Slim</div>
+      <div class="product-desc">Ultra-slim design with 3500 puff capacity. Premium salt nicotine formula for smooth, satisfying hits.</div>
+      <div class="product-footer">
+        <div class="product-price">$19<span>.99</span></div>
+        <button class="add-btn">+</button>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-badge">Limited</div>
+      <div class="product-visual">
+        <div class="product-icon">⚡</div>
+      </div>
+      <div class="product-name">Storm Pod Kit</div>
+      <div class="product-desc">Refillable pod system with 1500mAh battery. Compatible with all standard 2ml pods. USB-C charging.</div>
+      <div class="product-footer">
+        <div class="product-price">$39<span>.99</span></div>
+        <button class="add-btn">+</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<div class="featured">
+  <div>
+    <div class="featured-tag">Limited Drop</div>
+    <h2 class="featured-title">NEBULA <span class="hl">8000</span><br>ULTRA PRO</h2>
+    <p class="featured-text">Our most advanced device yet. The Nebula 8000 Ultra Pro combines cutting-edge technology with premium materials for an unparalleled vaping experience. 8000 puffs of pure satisfaction.</p>
+    <div class="featured-specs">
+      <div class="spec-item">
+        <div class="spec-label">Puff Count</div>
+        <div class="spec-value">8,000+</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Battery</div>
+        <div class="spec-value">650mAh</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Nicotine</div>
+        <div class="spec-value">5% Salt</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Charging</div>
+        <div class="spec-value">USB-C</div>
+      </div>
+    </div>
+    <a href="#" class="btn-primary">Get Yours — $34.99</a>
+  </div>
+  <div class="featured-visual">
+    <div class="featured-device">🚀</div>
+  </div>
+</div>
+
+<!-- FLAVORS -->
+<section class="flavors" id="flavors">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">// Flavor Lab</div>
+      <h2 class="section-title">SIGNATURE FLAVORS</h2>
+    </div>
+    <a href="#" class="section-link">All Flavors</a>
+  </div>
+  <div class="flavors-grid">
+    <div class="flavor-card">
+      <span class="flavor-emoji">🍓</span>
+      <div class="flavor-name">Strawberry Ice</div>
+      <div class="flavor-type">Fruit / Cool</div>
+      <div class="flavor-dot" style="background:#ff6b8a"></div>
+    </div>
+    <div class="flavor-card">
+      <span class="flavor-emoji">🥭</span>
+      <div class="flavor-name">Mango Blast</div>
+      <div class="flavor-type">Tropical</div>
+      <div class="flavor-dot" style="background:#ffb347"></div>
+    </div>
+    <div class="flavor-card">
+      <span class="flavor-emoji">🍉</span>
+      <div class="flavor-name">Watermelon</div>
+      <div class="flavor-type">Fruit / Sweet</div>
+      <div class="flavor-dot" style="background:#4ddb6b"></div>
+    </div>
+    <div class="flavor-card">
+      <span class="flavor-emoji">🍋</span>
+      <div class="flavor-name">Lemon Tart</div>
+      <div class="flavor-type">Citrus / Dessert</div>
+      <div class="flavor-dot" style="background:#e8ff47"></div>
+    </div>
+    <div class="flavor-card">
+      <span class="flavor-emoji">🫐</span>
+      <div class="flavor-name">Blue Razz</div>
+      <div class="flavor-type">Berry / Candy</div>
+      <div class="flavor-dot" style="background:#6b8aff"></div>
+    </div>
+    <div class="flavor-card">
+      <span class="flavor-emoji">🍃</span>
+      <div class="flavor-name">Mint Arctic</div>
+      <div class="flavor-type">Menthol / Cool</div>
+      <div class="flavor-dot" style="background:#47ffe8"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">// Customer Reviews</div>
+      <h2 class="section-title">WHAT THEY SAY</h2>
+    </div>
+  </div>
+  <div class="testimonials-track">
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Absolutely love the Cloud X Pro. Best vape I've ever tried — smooth hits, amazing flavor, and lasts forever."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">JM</div>
+        <div>
+          <div class="author-name">James Mitchell</div>
+          <div class="author-location">New York, USA</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Fast shipping and the flavors are incredible. The Strawberry Ice is my absolute favorite. 10/10 would recommend!"</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">SK</div>
+        <div>
+          <div class="author-name">Sarah Kim</div>
+          <div class="author-location">Los Angeles, USA</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"The Nebula 8000 is a game changer. Quality is unmatched and the battery lasts all day. VapeStoreCo never disappoints."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">RC</div>
+        <div>
+          <div class="author-name">Ryan Chen</div>
+          <div class="author-location">Toronto, Canada</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Mango Blast flavor is absolutely fire. Great prices, quick delivery, and excellent customer support. My go-to shop!"</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">AL</div>
+        <div>
+          <div class="author-name">Alex Lopez</div>
+          <div class="author-location">Miami, USA</div>
+        </div>
+      </div>
+    </div>
+    <!-- Duplicate for infinite scroll -->
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Absolutely love the Cloud X Pro. Best vape I've ever tried — smooth hits, amazing flavor, and lasts forever."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">JM</div>
+        <div>
+          <div class="author-name">James Mitchell</div>
+          <div class="author-location">New York, USA</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Fast shipping and the flavors are incredible. The Strawberry Ice is my absolute favorite. 10/10 would recommend!"</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">SK</div>
+        <div>
+          <div class="author-name">Sarah Kim</div>
+          <div class="author-location">Los Angeles, USA</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"The Nebula 8000 is a game changer. Quality is unmatched and the battery lasts all day. VapeStoreCo never disappoints."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">RC</div>
+        <div>
+          <div class="author-name">Ryan Chen</div>
+          <div class="author-location">Toronto, Canada</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Mango Blast flavor is absolutely fire. Great prices, quick delivery, and excellent customer support. My go-to shop!"</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">AL</div>
+        <div>
+          <div class="author-name">Alex Lopez</div>
+          <div class="author-location">Miami, USA</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter">
+  <div>
+    <h2 class="newsletter-title">GET <span class="hl">10% OFF</span><br>YOUR FIRST ORDER</h2>
+    <p class="newsletter-text">Subscribe to our newsletter and be the first to know about new products, exclusive deals, and flavor drops.</p>
+  </div>
+  <div>
+    <div class="newsletter-form">
+      <input type="email" class="newsletter-input" placeholder="Enter your email address">
+      <button class="newsletter-btn">Subscribe</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">VAPESTORE<span>CO</span></a>
+      <p>Premium vaping products for discerning enthusiasts. Quality you can taste, delivered to your door.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <ul>
+        <li><a href="#">Disposables</a></li>
+        <li><a href="#">Pod Systems</a></li>
+        <li><a href="#">E-Liquids</a></li>
+        <li><a href="#">Accessories</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Track Order</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 VapeStoreCo. All rights reserved. For adults 18+ only.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+  function animRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animRing); }
+  animRing();
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Age gate
+  function confirmAge() {
+    document.getElementById('ageGate').classList.add('hidden');
+    localStorage.setItem('ageVerified', '1');
+  }
+  function denyAge() {
+    document.getElementById('ageGate').innerHTML = '<div style="text-align:center"><div class="age-gate-logo" style="margin-bottom:24px">VAPESTORE<span style=\'color:var(--text)\'>CO</span></div><p style="font-size:16px;color:var(--dim)">Sorry, you must be 18 or older to access this site.</p></div>';
+  }
+  if (localStorage.getItem('ageVerified')) confirmAge();
+</script>
+</body>
+</html>
